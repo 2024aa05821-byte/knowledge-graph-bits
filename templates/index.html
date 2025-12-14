@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html>
+<head><title>Knowledge Graph</title></head>
+<body>
+<h2>Knowledge Graph Application</h2>
+
+<input id="e1" placeholder="Entity 1">
+<input id="rel" placeholder="Relationship">
+<input id="e2" placeholder="Entity 2">
+<button onclick="addRelation()">Add</button>
+
+<h3>Upload CSV</h3>
+<input type="file" id="csvFile">
+<button onclick="uploadCSV()">Upload</button>
+
+<h3>Query</h3>
+<input id="queryEntity" placeholder="Entity">
+<button onclick="queryGraph()">Query</button>
+<ul id="results"></ul>
+
+<iframe src="/static/graph.html" width="100%" height="500"></iframe>
+
+<script>
+function addRelation(){
+fetch('/add',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({entity1:e1.value,relation:rel.value,entity2:e2.value})})
+.then(()=>location.reload());
+}
+function queryGraph(){
+fetch('/query',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({entity:queryEntity.value})})
+.then(res=>res.json()).then(d=>{
+results.innerHTML='';
+d.forEach(x=>results.innerHTML+=`<li>${queryEntity.value} --${x.relationship}--> ${x.entity}</li>`)
+});
+}
+function uploadCSV(){
+let f=new FormData();
+f.append("file",csvFile.files[0]);
+fetch('/upload',{method:'POST',body:f}).then(()=>location.reload());
+}
+</script>
+</body>
+</html>
